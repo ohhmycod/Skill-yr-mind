@@ -2574,3 +2574,8 @@ body {
 .fav-toggle-btn:hover { background: rgba(255,223,120,0.10); }
 .fav-toggle-btn.active { background: rgba(255,223,120,0.14); border-color: rgba(255,223,120,0.35); color:#fff3bf; box-shadow: 0 0 16px rgba(255,223,120,0.10); }
 .fav-toggle-icon { font-size: 13px; line-height: 1; }
+
+/* Backup / local data recovery */
+.backup-actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top: 6px; }
+#backupStatus { margin-top: 10px; min-height: 1.2em; white-space: pre-wrap; }
+#ocrLang { width: 100%; }

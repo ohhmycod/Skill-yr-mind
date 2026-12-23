@@ -1,4 +1,4 @@
-const CACHE_NAME = 'skill-your-mind-v1';
+const CACHE_NAME = 'skill-your-mind-v2';
 const APP_SHELL = [
   './',
   './index.html',

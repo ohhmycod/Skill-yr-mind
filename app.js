@@ -91,6 +91,11 @@
   const confirmImportBtn = $('confirmImportBtn');
   const importCategoryInput = $('importCategory');
   const excludeSubchaptersImportInput = $('excludeSubchaptersImport');
+  const ocrLangInput = $('ocrLang');
+  const exportBackupBtn = $('exportBackupBtn');
+  const importBackupInput = $('importBackupInput');
+  const tryRecoverLocalBtn = $('tryRecoverLocalBtn');
+  const backupStatus = $('backupStatus');
 
   // Explore view
   const moodFilters = $('moodFilters');
@@ -143,6 +148,10 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  function safeParse(str, fallback) {
+    try { return JSON.parse(str); } catch (_) { return fallback; }
   }
 
   function normalizeTitle(str) {
@@ -485,6 +494,58 @@
     scanBookInput.addEventListener('input', () => saveScanBook(scanBookInput.value));
   }
 
+  if (ocrLangInput) {
+    ocrLangInput.addEventListener('change', () => {
+      localStorage.setItem(OCR_LANG_KEY, getOcrLang());
+    });
+  }
+
+  if (exportBackupBtn) {
+    exportBackupBtn.addEventListener('click', () => {
+      try {
+        const ts = new Date();
+        const stamp = ts.toISOString().slice(0,19).replace(/[:T]/g,'-');
+        downloadJson(`skill-your-mind-backup-${stamp}.json`, buildBackupPayload());
+        setBackupStatus('Backup esportato. Salvalo su Files/iCloud per sicurezza.', 'success');
+      } catch (err) {
+        console.error(err);
+        setBackupStatus('Errore durante esportazione backup.', 'error');
+      }
+    });
+  }
+
+  if (importBackupInput) {
+    importBackupInput.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        setBackupStatus('Importazione backup in corso...', 'busy');
+        const { added, total } = await importBackupFromFile(file);
+        const skipped = Math.max(0, total - added);
+        setBackupStatus(`Backup importato: ${added} capitoli aggiunti${skipped ? `, ${skipped} già presenti (saltati)` : ''}.`, 'success');
+      } catch (err) {
+        console.error(err);
+        setBackupStatus('Impossibile importare il backup. Controlla il file.', 'error');
+      }
+    });
+  }
+
+  if (tryRecoverLocalBtn) {
+    tryRecoverLocalBtn.addEventListener('click', () => {
+      const res = tryRecoverLocalData();
+      if (res.recovered > 0) {
+        setBackupStatus(`Recuperati ${res.recovered} capitoli dalla memoria locale di questo stesso sito/browser${res.foundKey ? ` (${res.foundKey})` : ''}.`, 'success');
+      } else if (res.hadCurrent) {
+        setBackupStatus('Su questo link/browser risultano già presenti dati (o non c\'è nulla da migrare). Se la vecchia versione era su un altro link/origine, apri la vecchia versione e usa "Esporta backup", poi qui "Importa backup".', '');
+      } else if (res.hadOld) {
+        setBackupStatus('Trovata memoria vecchia ma non leggibile. Prova a importare un file di backup se lo hai.', 'error');
+      } else {
+        setBackupStatus('Nessun dato locale trovato su questo link/browser. Su iPhone i dati sono salvati per sito/origine (Safari/PWA): se hai usato un altro indirizzo (es. IP locale diverso o hosting diverso), i dati stanno lì. Apri la vecchia versione, fai "Esporta backup" e importalo qui.', '');
+      }
+    });
+  }
+
   if (excludeSubchaptersImportInput) {
     excludeSubchaptersImportInput.addEventListener('change', () => {
       excludeSubchaptersImport = !!excludeSubchaptersImportInput.checked;
@@ -549,6 +610,148 @@
     renderExplore();
     renderNotes();
   });
+
+  function setBackupStatus(message, type) {
+    if (!backupStatus) return;
+    backupStatus.className = 'ocr-status' + (type ? ' ' + type : '');
+    backupStatus.textContent = message || '';
+  }
+
+  function buildBackupPayload() {
+    return {
+      app: 'Skill Your Mind',
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      storageKey: STORAGE_KEY,
+      chapters,
+      scanBook: localStorage.getItem(SCAN_BOOK_KEY) || '',
+      ocrLang: localStorage.getItem(OCR_LANG_KEY) || 'ita+eng'
+    };
+  }
+
+  function downloadJson(filename, obj) {
+    const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 500);
+  }
+
+  function normalizeImportedChapters(arr) {
+    if (!Array.isArray(arr)) return [];
+    const cleaned = [];
+    const seen = new Set();
+    for (const raw of arr) {
+      if (!raw || typeof raw !== 'object') continue;
+      const title = normalizeTitle(raw.title).slice(0, 140);
+      const page = clampPage(raw.page);
+      const book = normalizeBook(raw.book);
+      if (!title || page === null) continue;
+      const key = (book.toLowerCase() + '|' + title.toLowerCase() + '|' + page);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const cat = (raw.category && CATEGORIES[raw.category]) ? raw.category : 'altro';
+      cleaned.push({
+        id: typeof raw.id === 'string' && raw.id ? raw.id : uid(),
+        title,
+        page,
+        category: cat,
+        book,
+        note: typeof raw.note === 'string' ? raw.note : '',
+        description: typeof raw.description === 'string' ? raw.description.slice(0, 240) : '',
+        drawing: typeof raw.drawing === 'string' ? raw.drawing : '',
+        mapNodes: Array.isArray(raw.mapNodes) ? raw.mapNodes : [],
+        mapLinks: Array.isArray(raw.mapLinks) ? raw.mapLinks : [],
+        read: !!raw.read,
+        favorite: !!raw.favorite,
+        createdAt: Number.isFinite(raw.createdAt) ? raw.createdAt : Date.now()
+      });
+    }
+    return cleaned;
+  }
+
+  function mergeChapters(existing, incoming) {
+    const merged = [...existing];
+    const seen = new Set(existing.map(c => ((c.book || '').toLowerCase().trim() + '|' + c.title.toLowerCase().trim() + '|' + c.page)));
+    let added = 0;
+    for (const c of incoming) {
+      const key = ((c.book || '').toLowerCase().trim() + '|' + c.title.toLowerCase().trim() + '|' + c.page);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      merged.push({ ...c, id: uid() });
+      added++;
+    }
+    return { merged, added };
+  }
+
+  async function importBackupFromFile(file) {
+    const text = await file.text();
+    let parsed;
+    try { parsed = JSON.parse(text); } catch (_) { throw new Error('JSON non valido'); }
+    const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.chapters) ? parsed.chapters : null);
+    if (!arr) throw new Error('Formato backup non riconosciuto');
+    const incoming = normalizeImportedChapters(arr);
+    if (!incoming.length) throw new Error('Nessun capitolo valido trovato nel backup');
+    const { merged, added } = mergeChapters(chapters, incoming);
+    chapters = merged;
+    saveChapters();
+    renderBookSuggestions();
+    renderLibrary();
+    renderExplore();
+    renderNotes();
+    if (parsed && typeof parsed.scanBook === 'string' && parsed.scanBook.trim() && scanBookInput) {
+      scanBookInput.value = parsed.scanBook.trim();
+      saveScanBook(parsed.scanBook.trim());
+    }
+    if (parsed && typeof parsed.ocrLang === 'string') {
+      localStorage.setItem(OCR_LANG_KEY, parsed.ocrLang);
+      loadOcrLangSetting();
+    }
+    return { added, total: incoming.length };
+  }
+
+  function tryRecoverLocalData() {
+    // Best-effort: only works if this is the same origin/browser storage container.
+    const hadCurrent = !!localStorage.getItem(STORAGE_KEY);
+    const hadOld = !!localStorage.getItem(OLD_STORAGE_KEY);
+    let recovered = 0;
+    let foundKey = '';
+
+    // If current key is empty/missing, try known legacy key first, then any capitoli_app_* key.
+    const currentRaw = localStorage.getItem(STORAGE_KEY);
+    const currentParsed = currentRaw ? safeParse(currentRaw, []) : [];
+    const currentHasData = Array.isArray(currentParsed) && currentParsed.length > 0;
+
+    if (!currentHasData) {
+      const candidateKeys = [OLD_STORAGE_KEY];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && /^capitoli_app_/i.test(k) && k !== STORAGE_KEY && !candidateKeys.includes(k)) candidateKeys.push(k);
+      }
+      for (const k of candidateKeys) {
+        const raw = localStorage.getItem(k);
+        if (!raw) continue;
+        const cleaned = normalizeImportedChapters(safeParse(raw, []));
+        if (cleaned.length) {
+          chapters = cleaned;
+          saveChapters();
+          recovered = cleaned.length;
+          foundKey = k;
+          break;
+        }
+      }
+    }
+
+    renderBookSuggestions();
+    renderLibrary();
+    renderExplore();
+    renderNotes();
+    return { recovered, hadCurrent: hadCurrent || currentHasData, hadOld, foundKey };
+  }
 
   // ---------- OCR / Index photo import ----------
   indexPhotoInput.addEventListener('change', async (e) => {
@@ -666,6 +869,18 @@
     }
   }
 
+  function getOcrLang() {
+    const allowed = new Set(['ita+eng','ita','eng','spa','fra','deu','por','ita+eng+fra']);
+    const v = (ocrLangInput && ocrLangInput.value) ? ocrLangInput.value : (localStorage.getItem(OCR_LANG_KEY) || 'ita+eng');
+    return allowed.has(v) ? v : 'ita+eng';
+  }
+
+  function loadOcrLangSetting() {
+    const v = localStorage.getItem(OCR_LANG_KEY) || 'ita+eng';
+    if (ocrLangInput) ocrLangInput.value = getOcrLang();
+    return v;
+  }
+
   async function runOcrSingle(file, index, total) {
     if (!window.Tesseract) {
       setOcrStatus('Errore: libreria OCR non disponibile. Controlla la connessione e ricarica la pagina.', 'error');
@@ -673,7 +888,8 @@
     }
     try {
       const source = await preprocessImageForOcr(file);
-      const result = await Tesseract.recognize(source, 'ita+eng', {
+      const lang = getOcrLang();
+      const result = await Tesseract.recognize(source, lang, {
         logger: (m) => {
           if (m && m.status) {
             const pct = Math.round((m.progress || 0) * 100);
@@ -681,7 +897,8 @@
             const prefix = total > 1 ? `Foto ${index}/${total} · ` : '';
             const bar = document.getElementById('ocrBar');
             if (bar) bar.style.width = Math.max(6, pct) + '%';
-            setOcrStatus('<span>' + escapeHtml(prefix + label) + ' ' + pct + '%</span><div class="progress-bar"><div class="progress-bar-fill" id="ocrBar" style="width:' + Math.max(6, pct) + '%"></div></div>', 'busy');
+            const langMsg = ` [${lang}]`;
+            setOcrStatus('<span>' + escapeHtml(prefix + label + langMsg) + ' ' + pct + '%</span><div class="progress-bar"><div class="progress-bar-fill" id="ocrBar" style="width:' + Math.max(6, pct) + '%"></div></div>', 'busy');
           }
         }
       });
@@ -689,7 +906,8 @@
       return parseIndexText(text);
     } catch (err) {
       console.error('OCR error:', err);
-      setOcrStatus(`Errore nella lettura della foto ${index}${total > 1 ? ' di ' + total : ''}. Puoi riprovare o inserire i capitoli manualmente.`, 'error');
+      const lang = getOcrLang();
+      setOcrStatus(`Errore nella lettura della foto ${index}${total > 1 ? ' di ' + total : ''} (lingua: ${escapeHtml(lang)}). Prova a cambiare lingua OCR, fare una foto più nitida, oppure inserire i capitoli manualmente.`, 'error');
       return [];
     }
   }
@@ -1031,6 +1249,7 @@
         mapNodes: [],
         mapLinks: [],
         read: false,
+        favorite: false,
         createdAt: Date.now()
       });
       added++;
@@ -2266,12 +2485,13 @@
   // ---------- Init ----------
   function init() {
     if (scanBookInput) scanBookInput.value = loadScanBook();
+    loadOcrLangSetting();
+    renderBookSuggestions();
     renderLibrary();
     renderExplore();
     renderNotes();
     showView('add');
 
-    // Register a minimal service worker-less PWA feel: nothing needed.
     // Prevent double-tap zoom quirks on some controls are handled by CSS/viewport.
   }
 

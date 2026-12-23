@@ -98,6 +98,20 @@
               <input type="text" id="scanBook" list="bookSuggestions" placeholder="Nome del libro (usato per tutti i capitoli importati)" maxlength="120" />
             </label>
             <p class="field-hint">Inseriscilo una sola volta: verrà applicato a tutti i capitoli importati da questa foto. Puoi fare più scansioni per lo stesso libro.</p>
+            <label class="field" style="margin-top:12px;">
+              <span>Lingua OCR (riconoscimento testo)</span>
+              <select id="ocrLang">
+                <option value="ita+eng" selected>Italiano + Inglese (consigliato)</option>
+                <option value="ita">Solo Italiano</option>
+                <option value="eng">Solo Inglese</option>
+                <option value="spa">Spagnolo</option>
+                <option value="fra">Francese</option>
+                <option value="deu">Tedesco</option>
+                <option value="por">Portoghese</option>
+                <option value="ita+eng+fra">Italiano + Inglese + Francese</option>
+              </select>
+            </label>
+            <p class="field-hint">Se l'OCR legge male, prova "Solo Italiano" o "Solo Inglese" in base alla lingua dell'indice.</p>
           </div>
 
           <div class="scan-actions">
@@ -166,6 +180,21 @@
             <button type="button" class="btn-ghost small danger-text" id="clearAllBtn" title="Elimina tutti">Svuota</button>
           </div>
           <div class="chapter-list" id="chapterList"></div>
+        </div>
+
+        <div class="card subtle" id="localDataCard">
+          <div class="card-header">
+            <h2>Dati salvati su questo dispositivo</h2>
+            <p>Su iPhone i dati sono salvati localmente nel browser/app (storage di Safari/PWA per questo sito). Se hai cambiato indirizzo/link o reinstallato in modo diverso, puoi recuperare i capitoli esportandoli prima o importando un backup qui sotto.</p>
+          </div>
+          <div class="backup-actions">
+            <button type="button" class="btn-secondary" id="exportBackupBtn">Esporta backup</button>
+            <label class="btn-secondary" for="importBackupInput" style="cursor:pointer;">Importa backup</label>
+            <input type="file" id="importBackupInput" accept="application/json,.json" hidden />
+            <button type="button" class="btn-ghost small" id="tryRecoverLocalBtn">Cerca dati locali (vecchia versione)</button>
+          </div>
+          <p class="field-hint">Consiglio: fai "Esporta backup" ogni tanto e tieni il file su iCloud/Files. Così puoi ricollegare tutto anche se cambi versione/link.</p>
+          <div class="ocr-status" id="backupStatus" aria-live="polite"></div>
         </div>
       </section>
       <!-- SECTION 2: ENJOY -->
