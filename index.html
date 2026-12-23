@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Skill Your Mind" />
+  <meta name="theme-color" content="#0a0f0c" />
+  <title>Skill Your Mind</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 5.5C5 4.11929 6.11929 3 7.5 3H20V17H7.5C6.11929 17 5 18.1193 5 19.5V5.5Z" stroke="currentColor" stroke-width="1.6"/><path d="M5 19.5C5 18.1193 6.11929 17 7.5 17H20" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 7H15.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="app-name">Skill Your Mind</h1>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- SECTION 1: ADD -->
+      <section class="view active" id="view-add" data-view="add">
+        <div class="card">
+          <div class="card-header">
+            <h2>Nuovo capitolo</h2>
+            <p>Scrivi il titolo e la pagina di riferimento.</p>
+          </div>
+          <form id="manualForm" class="manual-form" autocomplete="off">
+            <label class="field">
+              <span>Libro</span>
+              <input type="text" id="chapterBook" list="bookSuggestions" placeholder="Es. Il nome del libro" maxlength="120" />
+              <datalist id="bookSuggestions"></datalist>
+            </label>
+            <p class="field-hint">Puoi scegliere un libro già inserito o scriverne uno nuovo.</p>
+            <div class="book-chips-wrap">
+              <p class="book-chips-label">Libri già inseriti</p>
+              <div id="bookChips" class="book-chips"></div>
+            </div>
+            <label class="field">
+              <span>Titolo capitolo</span>
+              <input type="text" id="chapterTitle" placeholder="Es. Il viaggio inizia" required maxlength="140" />
+            </label>
+            <div class="field-row">
+              <label class="field field-page">
+                <span>Pagina</span>
+                <input type="number" id="chapterPage" placeholder="12" min="1" max="99999" inputmode="numeric" required />
+              </label>
+              <label class="field">
+                <span>Genere / mood</span>
+                <select id="chapterCategory">
+                  <option value="narrativa">Narrativa</option>
+                  <option value="saggistica">Saggistica</option>
+                  <option value="crescita">Crescita personale</option>
+                  <option value="filosofia">Filosofia</option>
+                  <option value="scienza">Scienza</option>
+                  <option value="storia">Storia</option>
+                  <option value="fantasia">Fantasy</option>
+                  <option value="motivazione">Motivazione</option>
+                  <option value="riflessione">Riflessione</option>
+                  <option value="calma">Calma</option>
+                  <option value="avventura">Avventura</option>
+                  <option value="pratico">Pratico</option>
+                  <option value="altro">Altro</option>
+                </select>
+              </label>
+            </div>
+            <button type="submit" class="btn-primary">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <span>Aggiungi capitolo</span>
+            </button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header row">
+            <div>
+              <h2>Importa dall'indice</h2>
+              <p>Scatta o scegli una foto dell'indice: l'app estrarrà solo i capitoli con la pagina.</p>
+            </div>
+            <div class="scan-badge" aria-hidden="true">OCR</div>
+          </div>
+
+          <div class="ocr-book-block">
+            <label class="field">
+              <span>Libro per questa scansione</span>
+              <input type="text" id="scanBook" list="bookSuggestions" placeholder="Nome del libro (usato per tutti i capitoli importati)" maxlength="120" />
+            </label>
+            <p class="field-hint">Inseriscilo una sola volta: verrà applicato a tutti i capitoli importati da questa foto. Puoi fare più scansioni per lo stesso libro.</p>
+          </div>
+
+          <div class="scan-actions">
+            <label class="btn-secondary scan-btn" for="indexPhotoInput">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 7L9 4H15L17 7H20V19H4V7H7Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13" r="3" stroke="currentColor" stroke-width="1.6"/></svg>
+              <span>Foto indice</span>
+            </label>
+            <input type="file" id="indexPhotoInput" accept="image/*" capture="environment" hidden />
+
+            <label class="btn-secondary scan-btn" for="indexPhotoMultiInput">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7H20V19H4V7Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 7L10 4H14L16 7" stroke="currentColor" stroke-width="1.6"/><path d="M9 12L11 14L15 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              <span>Galleria / File (più foto)</span>
+            </label>
+            <input type="file" id="indexPhotoMultiInput" accept="image/*" multiple hidden />
+            <p class="scan-hint">Per risultati migliori: foto dritta, buona luce, testo nitido. Puoi importare più foto in sequenza. Righe come "Prima parte" senza pagina vengono ignorate.</p>
+          </div>
+
+          <div class="ocr-status" id="ocrStatus" aria-live="polite"></div>
+
+          <div class="import-preview hidden" id="importPreview">
+            <div class="preview-header">
+              <div>
+                <h3>Capitoli trovati</h3>
+                <p id="previewCount">0 capitoli</p>
+              </div>
+              <div class="preview-header-actions">
+                <button type="button" class="btn-ghost small" id="clearPreviewBtn">Annulla</button>
+              </div>
+            </div>
+            <label class="toggle-row" for="excludeSubchaptersImport">
+              <input type="checkbox" id="excludeSubchaptersImport" />
+              <span class="toggle-ui" aria-hidden="true"></span>
+              <span class="toggle-label">Escludi sottocapitoli (es. 2.3.4)</span>
+            </label>
+            <div class="preview-list" id="previewList"></div>
+            <div class="preview-footer">
+              <label class="field inline-field">
+                <span>Genere / mood per tutti</span>
+                <select id="importCategory">
+                  <option value="narrativa">Narrativa</option>
+                  <option value="saggistica">Saggistica</option>
+                  <option value="crescita">Crescita personale</option>
+                  <option value="filosofia">Filosofia</option>
+                  <option value="scienza">Scienza</option>
+                  <option value="storia">Storia</option>
+                  <option value="fantasia">Fantasy</option>
+                  <option value="motivazione">Motivazione</option>
+                  <option value="riflessione">Riflessione</option>
+                  <option value="calma">Calma</option>
+                  <option value="avventura">Avventura</option>
+                  <option value="pratico">Pratico</option>
+                  <option value="altro" selected>Altro</option>
+                </select>
+              </label>
+              <button type="button" class="btn-primary" id="confirmImportBtn">Importa selezionati</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card subtle">
+          <div class="card-header row">
+            <div>
+              <h2>I tuoi capitoli</h2>
+              <p id="libraryCount">Nessun capitolo ancora.</p>
+            </div>
+            <button type="button" class="btn-ghost small danger-text" id="clearAllBtn" title="Elimina tutti">Svuota</button>
+          </div>
+          <div class="chapter-list" id="chapterList"></div>
+        </div>
+      </section>
+      <!-- SECTION 2: ENJOY -->
+      <section class="view" id="view-explore" data-view="explore">
+        <div class="enjoy-hero card-glass">
+          <div class="enjoy-hero-head">
+            <div>
+              <h2 class="enjoy-title">Sezione del destino</h2>
+            </div>
+            <button type="button" class="destiny-reroll" id="shuffleBtn" title="Rirandomizza" aria-label="Rirandomizza i capitoli">
+              <span class="destiny-reroll-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M20 7H9a4 4 0 0 0-4 4v0a4 4 0 0 0 4 4h1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M17 4l3 3-3 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17h11a4 4 0 0 0 4-4v0a4 4 0 0 0-4-4h-1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M7 20l-3-3 3-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <span>Rirandomizza</span>
+            </button>
+          </div>
+          <div id="suggestionCard" class="suggestion-card-wrap destiny-wrap">
+            <!-- filled by JS -->
+          </div>
+        </div>
+
+        <div class="favorites-block card-glass">
+          <div class="favorites-head">
+            <div>
+              <p class="eyebrow">Preferiti</p>
+              <h2 class="favorites-title">I tuoi preferiti</h2>
+            </div>
+            <button type="button" class="btn-ghost small" id="shuffleFavoritesBtn" title="Cambia preferiti casuali">Cambia</button>
+          </div>
+          <div id="favoritesRow" class="favorites-row">
+            <!-- filled by JS -->
+          </div>
+        </div>
+
+        <div class="section-head explore-head">
+          <div>
+            <h2 id="exploreHeading">Tutti i capitoli</h2>
+          </div>
+          <div class="explore-head-actions">
+            <span class="count-badge" id="exploreCount">0</span>
+            <button type="button" class="filter-toggle-btn" id="filtersToggle" aria-expanded="false" aria-controls="filtersPanel">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7H20M7 12H17M10 17H14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              <span>Filtri</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="filters-panel card-glass hidden" id="filtersPanel">
+          <div class="filter-block">
+            <div class="filter-block-head">
+              <h3>Categorie / mood</h3>
+              <button type="button" class="btn-ghost tiny" id="clearCategoryFilters">Tutte</button>
+            </div>
+            <p class="filter-hint">Puoi selezionare più categorie insieme.</p>
+            <div class="mood-filters" id="moodFilters">
+              <button type="button" class="mood-pill" data-mood="narrativa"><span class="dot" style="--dot:#6cff9a"></span>Narrativa</button>
+              <button type="button" class="mood-pill" data-mood="saggistica"><span class="dot" style="--dot:#58d7ff"></span>Saggistica</button>
+              <button type="button" class="mood-pill" data-mood="crescita"><span class="dot" style="--dot:#ffe36e"></span>Crescita personale</button>
+              <button type="button" class="mood-pill" data-mood="filosofia"><span class="dot" style="--dot:#c79bff"></span>Filosofia</button>
+              <button type="button" class="mood-pill" data-mood="scienza"><span class="dot" style="--dot:#6ae2ff"></span>Scienza</button>
+              <button type="button" class="mood-pill" data-mood="storia"><span class="dot" style="--dot:#ffbf6b"></span>Storia</button>
+              <button type="button" class="mood-pill" data-mood="fantasia"><span class="dot" style="--dot:#ff7ae6"></span>Fantasy</button>
+              <button type="button" class="mood-pill" data-mood="motivazione"><span class="dot" style="--dot:#ff8b7a"></span>Motivazione</button>
+              <button type="button" class="mood-pill" data-mood="riflessione"><span class="dot" style="--dot:#8fffb6"></span>Riflessione</button>
+              <button type="button" class="mood-pill" data-mood="calma"><span class="dot" style="--dot:#7cf7e6"></span>Calma</button>
+              <button type="button" class="mood-pill" data-mood="avventura"><span class="dot" style="--dot:#b6ff5f"></span>Avventura</button>
+              <button type="button" class="mood-pill" data-mood="pratico"><span class="dot" style="--dot:#9be7ff"></span>Pratico</button>
+              <button type="button" class="mood-pill" data-mood="altro"><span class="dot" style="--dot:#d7ff8f"></span>Altro</button>
+            </div>
+          </div>
+          <div class="filter-block">
+            <div class="filter-block-head">
+              <h3>Escludi libri</h3>
+              <button type="button" class="btn-ghost tiny" id="clearBookFilters">Mostra tutti</button>
+            </div>
+            <p class="filter-hint">Tocca un libro per escluderlo dai risultati sotto.</p>
+            <div id="bookFilters" class="book-filter-chips"></div>
+          </div>
+
+          <div class="filter-block">
+            <div class="filter-block-head">
+              <h3>Capitoli</h3>
+            </div>
+            <div class="filter-segment" id="readFilterGroup">
+              <button type="button" class="seg-btn" data-read-filter="unread">Da leggere</button>
+              <button type="button" class="seg-btn active" data-read-filter="all">Tutti</button>
+              <button type="button" class="seg-btn" data-read-filter="read">Solo letti</button>
+            </div>
+            <label class="toggle-row" for="excludeSubchaptersBrowse">
+              <input type="checkbox" id="excludeSubchaptersBrowse" />
+              <span class="toggle-ui" aria-hidden="true"></span>
+              <span class="toggle-label">Escludi sottocapitoli (es. 2.3.4)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="bubbles-grid" id="bubblesGrid">
+          <!-- filled by JS -->
+        </div>
+      </section>
+
+      <!-- SECTION 3: NOTES -->
+      <section class="view" id="view-notes" data-view="notes">
+        <div class="card">
+          <div class="card-header">
+            <h2>Note per capitolo</h2>
+            <p>Scrivi i tuoi pensieri, fai schizzi o piccole mappe concettuali. Tutto si salva automaticamente.</p>
+          </div>
+          <div class="notes-search-wrap">
+            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="M16 16L20 20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <input type="text" id="notesSearch" class="notes-search" placeholder="Cerca un capitolo..." />
+          </div>
+        </div>
+        <div class="notes-list" id="notesList">
+          <!-- filled by JS -->
+        </div>
+      </section>
+    </main>
+
+    <!-- Chapter detail modal -->
+    <div class="modal-overlay" id="modalOverlay" aria-hidden="true">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-handle" aria-hidden="true"></div>
+        <div class="modal-top-row">
+          <p class="modal-mood" id="modalMood"></p>
+          <div class="modal-top-actions">
+            <button type="button" class="fav-toggle-btn" id="modalFavToggle" aria-pressed="false" title="Aggiungi ai preferiti">
+              <span class="fav-toggle-icon" aria-hidden="true">★</span>
+              <span class="fav-toggle-text" id="modalFavToggleText">Preferito</span>
+            </button>
+            <button type="button" class="read-toggle-btn" id="modalReadToggle" aria-pressed="false" title="Segna come letto">
+              <span class="read-toggle-check" aria-hidden="true">✓</span>
+              <span class="read-toggle-text" id="modalReadToggleText">Letto</span>
+            </button>
+            <button type="button" class="modal-close" id="modalClose" aria-label="Chiudi">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
+        <h2 class="modal-title" id="modalTitle"></h2>
+        <div class="modal-page">
+          <span class="modal-page-label">Pagina</span>
+          <span class="modal-page-number" id="modalPage"></span>
+        </div>
+        <div class="modal-edit-block">
+          <label class="field" for="modalTitleInput">
+            <span>Titolo capitolo</span>
+            <div class="input-with-icon">
+              <input type="text" id="modalTitleInput" maxlength="140" />
+            </div>
+          </label>
+          <label class="field" for="modalDescription">
+            <span>Descrizione (opzionale)</span>
+            <textarea id="modalDescription" rows="3" placeholder="Aggiungi una breve descrizione che apparirà in Esplora..."></textarea>
+          </label>
+        </div>
+        <div class="modal-note-block">
+          <label class="field" for="modalNote">
+            <span>La tua nota</span>
+            <textarea id="modalNote" rows="4" placeholder="Scrivi un pensiero su questo capitolo..."></textarea>
+          </label>
+          <p class="modal-note-saved" id="modalNoteSaved">Salvato</p>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="modalGoNotes">Apri nelle note</button>
+          <button type="button" class="btn-ghost danger-text" id="modalDelete">Elimina</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom nav -->
+    <nav class="bottom-nav" aria-label="Sezioni">
+      <button type="button" class="nav-btn active" data-target="add">
+        <span class="nav-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </span>
+        <span class="nav-label">Aggiungi</span>
+      </button>
+      <button type="button" class="nav-btn nav-btn-enjoy" data-target="explore" aria-label="Enjoy">
+        <span class="enjoy-bubble" aria-hidden="true">
+          <span class="enjoy-wave"></span>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 3L13.8 8.2L19 10L13.8 11.8L12 17L10.2 11.8L5 10L10.2 8.2L12 3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M18.5 14L19.2 16L21.2 16.7L19.2 17.4L18.5 19.4L17.8 17.4L15.8 16.7L17.8 16L18.5 14Z" fill="currentColor"/></svg>
+        </span>
+        <span class="nav-label">ENJOY</span>
+      </button>
+      <button type="button" class="nav-btn" data-target="notes">
+        <span class="nav-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M6 6H18V18H8L6 20V6Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 10H15M9 14H13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </span>
+        <span class="nav-label">Note</span>
+      </button>
+    </nav>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.warn('Service worker non registrato:', err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
